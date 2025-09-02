@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MYSHOP — Mua nhanh, giá tốt</title>
+  <meta name="description" content="Web bán hàng đẹp, hiện đại, responsive. Giỏ hàng, tìm kiếm, lọc, và thanh toán demo." />
+  <link rel="preconnect" href="https://images.unsplash.com" crossorigin>
+  <style>
+    /* === Design Tokens === */
+    :root{
+      --bg: #0b0c10;
+      --surface: #111318;
+      --muted: #9aa3af;
+      --text: #e5e7eb;
+      --brand: #3b82f6; /* xanh dương */
+      --brand-2: #22d3ee; /* xanh cyan */
+      --ok: #10b981;
+      --danger: #ef4444;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 18px;
+      --radius-sm: 12px;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial,"Noto Sans","Apple Color Emoji","Segoe UI Emoji";background:linear-gradient(180deg,#0b0c10, #0e1117);color:var(--text);}
+    img{max-width:100%;display:block}
+    a{color:inherit;text-decoration:none}
+    button,select,input{font:inherit}
+
+    .container{width:min(1200px,92%);margin-inline:auto}
+    .chip{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid #1f2937;background:#0f172a;border-radius:999px;color:#cbd5e1;cursor:pointer}
+    .chip.active{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand);color:#e5f0ff}
+
+    /* Header */
+    header{position:sticky;top:0;z-index:40;background:rgba(12,14,19,.8);backdrop-filter:blur(14px);border-bottom:1px solid #1f2937}
+    .nav{display:flex;align-items:center;justify-content:space-between;padding:14px 0}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.3px}
+    .brandmark{width:30px;height:30px;border-radius:12px;background:linear-gradient(135deg,var(--brand),var(--brand-2));box-shadow:0 4px 20px rgba(34,211,238,.35)}
+    .searchbar{display:flex;align-items:center;gap:10px;background:#0b1020;border:1px solid #1f2937;border-radius:999px;padding:10px 14px;width:min(560px,56vw)}
+    .searchbar input{all:unset;color:#e5e7eb;width:100%}
+    .icons{display:flex;align-items:center;gap:10px}
+    .iconbtn{position:relative;display:grid;place-items:center;width:42px;height:42px;border-radius:12px;border:1px solid #1f2937;background:#0f172a;cursor:pointer}
+    .badge{position:absolute;top:-6px;right:-6px;background:var(--brand);color:white;border-radius:999px;font-size:12px;padding:2px 7px;border:2px solid #0f172a}
+
+    /* Hero */
+    .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:center;padding:28px 0 8px}
+    .hero-card{background:radial-gradient(1200px 600px at -10% -30%,rgba(59,130,246,.15),transparent 40%),#0b0c10;border:1px solid #1f2937;border-radius:var(--radius);padding:28px;box-shadow:var(--shadow)}
+    .hero h1{font-size:clamp(26px,3.6vw,44px);margin:0 0 10px}
+    .hero p{color:var(--muted);margin:0 0 18px}
+    .cta{display:flex;gap:12px;align-items:center}
+    .btn{display:inline-flex;align-items:center;gap:10px;padding:12px 18px;border-radius:12px;border:1px solid #1f2937;background:#0f172a;color:#e5e7eb;cursor:pointer}
+    .btn.primary{background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#081021;border:none}
+
+    /* Tools */
+    .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:18px 0}
+    .filters{display:flex;gap:10px;row-gap:12px;flex-wrap:wrap}
+    .sorter{display:flex;align-items:center;gap:10px}
+    .select{background:#0b1020;border:1px solid #1f2937;color:#e5e7eb;padding:10px 12px;border-radius:12px}
+
+    /* Grid */
+    .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+    .col-3{grid-column:span 3}
+    .col-4{grid-column:span 4}
+    .col-6{grid-column:span 6}
+    .col-12{grid-column:span 12}
+
+    /* Card */
+    .card{position:relative;background:#0b0f19;border:1px solid #1f2937;border-radius:16px;overflow:hidden;transition:transform .15s ease, box-shadow .15s ease}
+    .card:hover{transform:translateY(-4px);box-shadow:0 12px 36px rgba(0,0,0,.45)}
+    .media{aspect-ratio:4/3;background:#0a0e17;overflow:hidden}
+    .media img{width:100%;height:100%;object-fit:cover;filter:saturate(1.05) contrast(1.02)}
+    .meta{padding:14px}
+    .title{font-weight:700;margin:0 0 4px}
+    .desc{color:#9aa3af;margin:0 0 10px;font-size:14px;min-height:40px}
+    .price{font-weight:800;letter-spacing:.2px}
+    .line{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .rating{display:inline-flex;gap:2px;align-items:center}
+    .star{width:16px;height:16px;display:inline-block;clip-path:path("M12 .587l3.668 7.431 8.2 1.192-5.934 5.787 1.401 8.168L12 18.896l-7.335 3.869 1.401-8.168L.132 9.21l8.2-1.192L12 .587z");background:linear-gradient(180deg,#fcd34d,#f59e0b)}
+    .pill{position:absolute;top:10px;left:10px;background:rgba(255,255,255,.06);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.12);padding:6px 10px;border-radius:999px;font-size:12px}
+
+    /* Cart Drawer */
+    .overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);opacity:0;visibility:hidden;transition:.2s;z-index:60}
+    .overlay.show{opacity:1;visibility:visible}
+    .drawer{position:fixed;top:0;right:-420px;width:min(420px,92vw);height:100%;background:#0b0f19;border-left:1px solid #1f2937;box-shadow:var(--shadow);transition:right .25s ease;z-index:70;display:flex;flex-direction:column}
+    .drawer.open{right:0}
+    .drawer header{display:flex;align-items:center;justify-content:space-between;padding:16px;border-bottom:1px solid #1f2937}
+    .drawer .body{padding:16px;flex:1;overflow:auto;display:grid;gap:12px}
+    .cart-item{display:grid;grid-template-columns:72px 1fr auto;gap:12px;align-items:center;border:1px solid #1f2937;border-radius:12px;padding:10px;background:#0b1020}
+    .qty{display:inline-flex;align-items:center;border:1px solid #1f2937;border-radius:10px}
+    .qty button{width:28px;height:28px;background:#0b0f19;border:none;color:#e5e7eb;cursor:pointer}
+    .qty input{width:46px;background:transparent;border:none;color:#e5e7eb;text-align:center}
+    .drawer .footer{border-top:1px solid #1f2937;padding:16px;display:grid;gap:10px}
+
+    /* Footer */
+    footer{border-top:1px solid #1f2937;margin-top:32px;padding:26px 0;color:#9aa3af;font-size:14px}
+
+    /* Responsive */
+    @media (max-width: 960px){
+      .hero{grid-template-columns:1fr;}
+      .col-3{grid-column:span 6}
+      .col-4{grid-column:span 6}
+    }
+    @media (max-width: 640px){
+      .col-3,.col-4,.col-6{grid-column:span 12}
+      .searchbar{width:100%}
+      .nav{gap:10px}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#">
+        <span class="brandmark"></span>
+        <span>MYSHOP</span>
+      </a>
+      <label class="searchbar" aria-label="Tìm kiếm sản phẩm">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 21l-3.8-3.8" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/><circle cx="11" cy="11" r="7" stroke="#94a3b8" stroke-width="2"/></svg>
+        <input id="q" type="search" placeholder="Tìm áo, mũ, phụ kiện…" />
+      </label>
+      <div class="icons">
+        <button class="iconbtn" id="toggleTheme" title="Đổi giao diện sáng/tối" aria-label="Đổi giao diện">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5" stroke="#9aa3af" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+        <button class="iconbtn" id="openCart" aria-label="Mở giỏ hàng">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6h14l-1.5 9h-12L4 3H2" stroke="#9aa3af" stroke-width="2" stroke-linecap="round"/></svg>
+          <span class="badge" id="cartCount">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-card">
+        <h1>Mua nhanh – Giá tốt – Giao tận tay</h1>
+        <p>Hàng chính hãng, đổi trả trong 7 ngày, hỗ trợ 24/7. Web bán hàng hiện đại, tải nhanh, chuẩn SEO.</p>
+        <div class="cta">
+          <a class="btn primary" href="#products">Khám phá sản phẩm</a>
+          <a class="btn" href="#collections">Bộ sưu tập mới</a>
+        </div>
+      </div>
+      <div class="hero-card" aria-hidden="true">
+        <img src="https://images.unsplash.com/photo-1555685812-4b74353f8879?q=80&w=1400&auto=format&fit=crop" alt="Banner bộ sưu tập mới" style="border-radius:12px;"/>
+      </div>
+    </section>
+
+    <!-- Toolbar: Filters + Sort -->
+    <section class="toolbar">
+      <div class="filters" id="filters"></div>
+      <div class="sorter">
+        <label for="sort" class="sr-only">Sắp xếp</label>
+        <select id="sort" class="select" aria-label="Sắp xếp">
+          <option value="new">Mới nhất</option>
+          <option value="price-asc">Giá tăng dần</option>
+          <option value="price-desc">Giá giảm dần</option>
+          <option value="sold">Bán chạy</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Products Grid -->
+    <section id="products" class="grid" aria-live="polite"></section>
+  </main>
+
+  <!-- Cart Drawer -->
+  <div id="overlay" class="overlay" role="presentation"></div>
+  <aside id="drawer" class="drawer" aria-labelledby="cartTitle" aria-modal="true" role="dialog">
+    <header>
+      <strong id="cartTitle">Giỏ hàng</strong>
+      <button class="btn" id="closeCart" aria-label="Đóng giỏ hàng">Đóng</button>
+    </header>
+    <div class="body" id="cartBody"></div>
+    <div class="footer">
+      <div class="line"><span>Tạm tính</span><strong id="subtotal">0₫</strong></div>
+      <button class="btn primary" id="checkout">Thanh toán (demo)</button>
+      <small style="color:#9aa3af">* Demo: nút thanh toán chưa kết nối cổng trả tiền thật.</small>
+    </div>
+  </aside>
+
+  <footer>
+    <div class="container line">
+      <span>© 2025 MYSHOP • Liên hệ: hello@myshop.vn</span>
+      <span>Chính sách • Bảo mật • Điều khoản</span>
+    </div>
+  </footer>
+
+  <script>
+    // ====== Data ======
+    const PRODUCTS = [
+      {id: 'p1', title:'Áo thun Basic', price:199000, sold:521, rating:4.7, category:'Thời trang', desc:'Cotton 100% thoáng mát, form chuẩn.', img:'https://images.unsplash.com/photo-1520975922284-7b683dbfe3ad?q=80&w=1200&auto=format&fit=crop'},
+      {id: 'p2', title:'Mũ lưỡi trai', price:149000, sold:733, rating:4.8, category:'Phụ kiện', desc:'Chống nắng, fit thoải mái.', img:'https://images.unsplash.com/photo-1497339100210-9e87df79c218?q=80&w=1200&auto=format&fit=crop'},
+      {id: 'p3', title:'Áo sơ mi Linen', price:349000, sold:302, rating:4.6, category:'Thời trang', desc:'Mát nhẹ, ít nhăn, dễ phối.', img:'https://images.unsplash.com/photo-1523381294911-8d3cead13475?q=80&w=1200&auto=format&fit=crop'},
+      {id: 'p4', title:'Túi đeo chéo', price:289000, sold:198, rating:4.5, category:'Phụ kiện', desc:'Gọn nhẹ, nhiều ngăn.', img:'https://images.unsplash.com/photo-1618354691414-2f7e097f7a96?q=80&w=1200&auto=format&fit=crop'},
+      {id: 'p5', title:'Giày sneaker', price:690000, sold:884, rating:4.9, category:'Giày dép', desc:'Êm chân, bám tốt.', img:'https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=1200&auto=format&fit=crop'},
+      {id: 'p6', title:'Dép slide', price:129000, sold:421, rating:4.4, category:'Giày dép', desc:'Êm nhẹ, chống trơn.', img:'https://images.unsplash.com/photo-1539185441755-769473a23570?q=80&w=1200&auto=format&fit=crop'},
+      {id: 'p7', title:'Áo khoác Windbreaker', price:559000, sold:165, rating:4.6, category:'Thời trang', desc:'Chống gió nhẹ, dáng thể thao.', img:'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?q=80&w=1200&auto=format&fit=crop'},
+      {id: 'p8', title:'Ví mini', price:179000, sold:278, rating:4.3, category:'Phụ kiện', desc:'Da PU, nhỏ gọn.', img:'https://images.unsplash.com/photo-1547949003-9792a18a2601?q=80&w=1200&auto=format&fit=crop'},
+    ];
+
+    const CATEGORIES = ['Tất cả', ...Array.from(new Set(PRODUCTS.map(p=>p.category)))];
+
+    // ====== State ======
+    const state = {
+      q: '',
+      category: 'Tất cả',
+      sort: 'new',
+      cart: loadCart(),
+      theme: localStorage.getItem('theme') || 'dark'
+    };
+
+    function loadCart(){
+      try { return JSON.parse(localStorage.getItem('cart')||'{}'); } catch { return {}; }
+    }
+    function saveCart(){ localStorage.setItem('cart', JSON.stringify(state.cart)); }
+
+    // ====== Utils ======
+    const fmt = new Intl.NumberFormat('vi-VN',{style:'currency',currency:'VND'});
+    const byId = id => document.getElementById(id);
+
+    function filterProducts(){
+      let list = PRODUCTS.filter(p => p.title.toLowerCase().includes(state.q) || p.desc.toLowerCase().includes(state.q));
+      if(state.category !== 'Tất cả') list = list.filter(p => p.category === state.category);
+      switch(state.sort){
+        case 'price-asc': list.sort((a,b)=>a.price-b.price); break;
+        case 'price-desc': list.sort((a,b)=>b.price-a.price); break;
+        case 'sold': list.sort((a,b)=>b.sold-a.sold); break;
+        default: list = list.slice().reverse(); // giả lập "mới nhất"
+      }
+      return list;
+    }
+
+    function renderFilters(){
+      const wrap = byId('filters');
+      wrap.innerHTML = '';
+      CATEGORIES.forEach(c => {
+        const btn = document.createElement('button');
+        btn.className = 'chip' + (state.category===c?' active':'');
+        btn.textContent = c;
+        btn.onclick = () => { state.category=c; render(); };
+        wrap.appendChild(btn);
+      });
+    }
+
+    function starRow(r){
+      const full = Math.round(r);
+      return `<span class="rating" title="Đánh giá ${r}">` +
+        Array.from({length:5}, (_,i)=>`<i class="star" style="opacity:${i<full?1:.18}"></i>`).join('')+
+        `</span>`;
+    }
+
+    function renderProducts(){
+      const grid = byId('products');
+      const list = filterProducts();
+      grid.innerHTML = '';
+      list.forEach(p => {
+        const col = document.createElement('div');
+        col.className = 'col-3';
+        col.innerHTML = `
+        <article class="card" aria-label="${p.title}">
+          <span class="pill">${p.category}</span>
+          <div class="media"><img loading="lazy" src="${p.img}" alt="${p.title}"/></div>
+          <div class="meta">
+            <h3 class="title">${p.title}</h3>
+            <p class="desc">${p.desc}</p>
+            <div class="line">
+              <div>
+                <div class="price">${fmt.format(p.price)}</div>
+                <small style="color:#9aa3af">${starRow(p.rating)} · Đã bán ${p.sold}</small>
+              </div>
+              <button class="btn primary" aria-label="Thêm vào giỏ: ${p.title}" onclick="addToCart('${p.id}')">Thêm</button>
+            </div>
+          </div>
+        </article>`;
+        grid.appendChild(col);
+      });
+    }
+
+    // ====== Cart ======
+    function addToCart(id){
+      state.cart[id] = (state.cart[id]||0) + 1;
+      saveCart();
+      updateCartUI();
+      openCart();
+    }
+    function removeFromCart(id){
+      delete state.cart[id];
+      saveCart();
+      updateCartUI();
+    }
+    function setQty(id, qty){
+      const n = Math.max(1, qty|0);
+      state.cart[id]=n; saveCart(); updateCartUI();
+    }
+
+    function cartEntries(){
+      return Object.entries(state.cart).map(([id,qty])=>({ ...PRODUCTS.find(p=>p.id===id), qty }));
+    }
+    function subtotal(){
+      return cartEntries().reduce((s,i)=> s + i.price*i.qty, 0);
+    }
+
+    function updateCartUI(){
+      const body = byId('cartBody');
+      const count = Object.values(state.cart).reduce((a,b)=>a+b,0);
+      byId('cartCount').textContent = count;
+      byId('subtotal').textContent = fmt.format(subtotal());
+
+      body.innerHTML = '';
+      if(count===0){
+        body.innerHTML = `<p style="color:#9aa3af">Giỏ hàng trống. Hãy thêm vài món yêu thích nhé!</p>`;
+        return;
+      }
+
+      cartEntries().forEach(it => {
+        const row = document.createElement('div');
+        row.className = 'cart-item';
+        row.innerHTML = `
+          <img src="${it.img}" alt="${it.title}" style="width:72px;height:72px;object-fit:cover;border-radius:10px"/>
+          <div>
+            <strong>${it.title}</strong>
+            <div style="color:#9aa3af">${fmt.format(it.price)}</div>
+            <div class="qty" role="group" aria-label="Số lượng">
+              <button onclick="changeQty('${it.id}',-1)" aria-label="Giảm">–</button>
+              <input value="${it.qty}" inputmode="numeric" oninput="setQty('${it.id}', this.value)"/>
+              <button onclick="changeQty('${it.id}',1)" aria-label="Tăng">+</button>
+            </div>
+          </div>
+          <div style="display:grid;gap:8px;justify-items:end">
+            <button class="btn" onclick="removeFromCart('${it.id}')">Xóa</button>
+            <strong>${fmt.format(it.price*it.qty)}</strong>
+          </div>`;
+        body.appendChild(row);
+      });
+    }
+    function changeQty(id,delta){ setQty(id,(state.cart[id]||1)+delta); }
+
+    // ====== Drawer ======
+    const drawer = byId('drawer');
+    const overlay = byId('overlay');
+    function openCart(){ drawer.classList.add('open'); overlay.classList.add('show'); }
+    function closeCart(){ drawer.classList.remove('open'); overlay.classList.remove('show'); }
+    byId('openCart').onclick = openCart;
+    byId('closeCart').onclick = closeCart;
+    overlay.onclick = closeCart;
+    window.addEventListener('keydown',e=>{ if(e.key==='Escape') closeCart(); });
+
+    // ====== Search, Sort, Filters ======
+    byId('q').addEventListener('input', e=>{ state.q = e.target.value.trim().toLowerCase(); renderProducts(); });
+    byId('sort').addEventListener('change', e=>{ state.sort = e.target.value; renderProducts(); });
+
+    // ====== Theme ======
+    function applyTheme(){ document.documentElement.dataset.theme = state.theme; }
+    byId('toggleTheme').addEventListener('click', ()=>{ state.theme = state.theme==='dark'?'light':'dark'; localStorage.setItem('theme', state.theme); document.body.style.filter = state.theme==='light'? 'invert(0)':'invert(0)'; });
+    applyTheme();
+
+    // ====== Init ======
+    function render(){ renderFilters(); renderProducts(); }
+    render();
+    updateCartUI();
+
+    // Demo checkout
+    byId('checkout').addEventListener('click', ()=>{
+      alert('Đây là bản demo — tích hợp cổng thanh toán (Stripe / MoMo / VNPay) ở bước triển khai.');
+    });
+  </script>
+</body>
+</html>
